@@ -10,9 +10,8 @@ import { playPeel } from "@/lib/sound";
 type Step = 0 | 1 | 2 | 3 | 4 | 5;
 
 const HINTS: Partial<Record<Step, string>> = {
-  1: "Tap to open",
-  2: "Tap the seal",
-  4: "Pull the ribbon to reveal the invitation",
+  2: "Tap the seal to open",
+  4: "Pull the ribbon or tap the bow",
 };
 
 // Fixed so server and client agree
@@ -45,14 +44,14 @@ export default function Opening({ onDone, onWarm }: { onDone: () => void; onWarm
   const go = (next: Step, after: number) => setTimeout(() => setStep(next), ms(after));
 
   useEffect(() => {
-    if (step !== 0) return;
-    const t = go(1, 3400);
+    if (step !== 1) return;
+    const t = go(2, 1050);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
   useEffect(() => {
-    if (step >= 2) onWarm();
+    if (step >= 1) onWarm();
   }, [step, onWarm]);
 
   const openSeal = () => {
@@ -72,20 +71,18 @@ export default function Opening({ onDone, onWarm }: { onDone: () => void; onWarm
 
   return (
     <motion.div
-      className="paper fixed inset-0 z-40 flex h-svh flex-col items-center justify-center overflow-hidden overscroll-none select-none"
+      className="palace fixed inset-0 z-40 flex h-dvh flex-col items-center justify-center overflow-hidden overscroll-none select-none"
       exit={{ opacity: 0, transition: { duration: reduce ? 0.2 : 0.9, ease: "easeInOut" } }}
       onPointerMove={(e) => {
         px.set(e.clientX / window.innerWidth);
         py.set(e.clientY / window.innerHeight);
       }}
     >
-      <button
-        type="button"
-        onClick={onDone}
-        className="absolute left-4 top-[max(1rem,env(safe-area-inset-top))] z-50 rounded-full px-3 py-2 font-sans text-[11px] uppercase tracking-[0.25em] text-wine/60 hover:text-wine"
-      >
-        Skip
-      </button>
+      {step > 0 && (
+        <button type="button" onClick={onDone} className="skip-reveal">
+          Skip to details
+        </button>
+      )}
 
       {step === 5 &&
         !reduce &&
@@ -100,42 +97,34 @@ export default function Opening({ onDone, onWarm }: { onDone: () => void; onWarm
 
       <AnimatePresence mode="wait">
         {step === 0 ? (
-          <motion.button
+          <motion.section
             key="intro"
-            type="button"
-            onClick={() => setStep(1)}
-            aria-label="Tahbib & Prova, 22 January 2027. Tap to continue"
-            className="flex flex-col items-center px-6 text-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.7 } }}
+            className="welcome"
+            exit={{ opacity: 0, scale: reduce ? 1 : 1.04, transition: { duration: 0.35 } }}
           >
-            <motion.div
-              className="relative aspect-[650/480] w-[min(58vw,240px)]"
-              initial={{ opacity: 0, scale: 0.94, filter: "blur(6px)" }}
-              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-              transition={{ duration: 1.6, ease: "easeOut" }}
-            >
-              <Image src="/img/tp-monogram.webp" alt="" fill sizes="240px" preload className="object-contain drop-shadow-[0_0_18px_rgba(200,160,75,0.45)]" />
+            <div className="crest">
+              <Image src="/img/tp-monogram.webp" alt="" fill sizes="130px" preload className="object-contain" />
               <div className="glint absolute inset-0" />
-            </motion.div>
-            <motion.p
-              className="foil mt-6 font-script text-5xl leading-tight"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1, duration: 1 }}
-            >
-              Tahbib &amp; Prova
-            </motion.p>
-            <motion.p
-              className="mt-3 font-serif text-lg tracking-[0.3em] text-ink/80 uppercase"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 1.7, duration: 1 }}
-            >
-              22 January 2027
-            </motion.p>
-          </motion.button>
+            </div>
+            <p className="eyebrow">The wedding of</p>
+            <h1>Tahbib <span>&amp;</span> Prova</h1>
+            <svg viewBox="0 0 240 26" className="flourish" aria-hidden>
+              <g fill="none" stroke="currentColor" strokeWidth="1.2">
+                <path d="M0 13h91c14 0 15-11 8-9s3 19 21 9c18-10 28 7 21 9s-6-9 8-9h91"/>
+                <path d="M86 13c21 0 22 18 34 0s13 0 34 0"/>
+              </g>
+              <path fill="currentColor" d="M120 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9"/>
+            </svg>
+            <time dateTime="2027-01-22">22 January 2027</time>
+            <p className="city">Dhaka, Bangladesh</p>
+            <button type="button" className="open-invitation" onClick={() => setStep(1)}>
+              <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.4" fill="none" aria-hidden>
+                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                <path d="m3 6 9 7 9-7M3 18l6.5-7M21 18l-6.5-7" />
+              </svg>
+              Open invitation
+            </button>
+          </motion.section>
         ) : (
           <motion.div key="stage" className="relative flex flex-col items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             {!reduce && step === 1 && (
@@ -150,10 +139,10 @@ export default function Opening({ onDone, onWarm }: { onDone: () => void; onWarm
             <motion.div
               initial={{ y: 80, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
               style={{ perspective: 1400 }}
             >
-              <motion.div style={{ rotateX: step < 3 ? tiltX : 0, rotateY: step < 3 ? tiltY : 0, transformStyle: "preserve-3d" }}>
+              <motion.div style={{ rotateX: !reduce && step < 3 ? tiltX : 0, rotateY: !reduce && step < 3 ? tiltY : 0, transformStyle: "preserve-3d" }}>
                 <div className="relative aspect-[2/3] w-[min(74vw,330px,40svh)]" style={{ transformStyle: "preserve-3d" }}>
                   {/* Soft shadow that develops beneath */}
                   <motion.div
@@ -218,7 +207,7 @@ export default function Opening({ onDone, onWarm }: { onDone: () => void; onWarm
                         transition={
                           step >= 3
                             ? { duration: 1.1, times: [0, 0.4, 1], ease: "easeInOut" }
-                            : { duration: 2.4, repeat: Infinity, ease: "easeInOut", delay: 1.2 }
+                            : { duration: 2.4, repeat: 1, ease: "easeInOut", delay: 1.2 }
                         }
                       >
                         <Image src="/img/tp-seal.webp" alt="" fill sizes="120px" draggable={false} className="drop-shadow-[0_3px_5px_rgba(40,5,12,0.45)]" />
@@ -234,12 +223,12 @@ export default function Opening({ onDone, onWarm }: { onDone: () => void; onWarm
                 {hint && (
                   <motion.p
                     key={hint}
-                    className="font-sans text-[11px] uppercase tracking-[0.28em] text-wine/80"
+                    className="reveal-hint"
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0, transition: { delay: step === 2 ? 1.2 : step === 4 ? 0.4 : 1.4, duration: 0.6 } }}
                     exit={{ opacity: 0, transition: { duration: 0.25 } }}
                   >
-                    <span className="hint inline-block">{hint}</span>
+                    <span className="inline-block">{hint}</span>
                   </motion.p>
                 )}
               </AnimatePresence>

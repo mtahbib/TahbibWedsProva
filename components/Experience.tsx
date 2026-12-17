@@ -43,7 +43,7 @@ export default function Experience() {
         onClick={toggleMusic}
         aria-pressed={music}
         aria-label={music ? "Mute music" : "Play music"}
-        className="fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-50 grid size-11 place-items-center rounded-full border border-gold/50 bg-ivory/80 text-wine shadow-[0_4px_18px_rgba(82,9,24,0.15)] backdrop-blur"
+        className="fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-50 grid size-11 place-items-center rounded-full border border-gold bg-ivory text-wine shadow-[0_4px_18px_rgba(82,9,24,0.15)] backdrop-blur"
       >
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
           <path d="M9 18V5l11-2v13" />

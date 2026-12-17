@@ -54,112 +54,104 @@ export default function Details() {
 
   return (
     <main className="paper min-h-svh">
-      <section className="mx-auto max-w-md px-6 pb-10 pt-20">
-        <motion.button
-          type="button"
-          onClick={() => dialog.current?.showModal()}
-          aria-label="View the invitation card full screen"
-          className="relative block aspect-[2/3] w-full overflow-hidden rounded-[3px] shadow-[0_30px_60px_-24px_rgba(82,9,24,0.55),0_2px_8px_rgba(0,0,0,0.08)]"
-          initial={{ opacity: 0, y: 40, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+      <div className="invitation-spread">
+        <section className="mx-auto w-full max-w-md px-6">
+          <motion.button
+            type="button"
+            onClick={() => dialog.current?.showModal()}
+            aria-label="View the invitation card full screen"
+            className="relative block aspect-[2/3] w-full overflow-hidden rounded-[3px] shadow-[0_30px_60px_-24px_rgba(82,9,24,0.55),0_2px_8px_rgba(0,0,0,0.08)]"
+            initial={{ opacity: 0, y: 40, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+          >
+            <Image
+              src="/img/invitation-card.webp"
+              alt="Ivory wedding invitation framed in burgundy botanical filigree, inviting guests to the wedding of Umma Jamila Prova and Tahbib Manzoor on Friday 22 January 2027"
+              fill
+              sizes="(max-width: 448px) 100vw, 448px"
+              className="object-cover"
+              draggable={false}
+            />
+          </motion.button>
+          <p className="mt-3 text-center font-sans text-[11px] uppercase tracking-[0.25em] text-ink/50">Tap the card to enlarge</p>
+        </section>
+
+        <dialog
+          ref={dialog}
+          onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
+          className="m-auto max-h-none max-w-none bg-transparent p-0"
+          aria-label="Invitation card"
         >
-          <Image
-            src="/img/invitation-card.webp"
-            alt="Ivory wedding invitation framed in burgundy botanical filigree, inviting guests to the wedding of Umma Jamila Prova and Tahbib Manzoor on Friday 22 January 2027"
-            fill
-            sizes="(max-width: 448px) 100vw, 448px"
-            className="object-cover"
-            draggable={false}
-          />
-        </motion.button>
-        <p className="mt-3 text-center font-sans text-[11px] uppercase tracking-[0.25em] text-ink/50">Tap the card to enlarge</p>
-      </section>
-
-      <dialog
-        ref={dialog}
-        onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
-        className="m-auto max-h-none max-w-none bg-transparent p-0"
-        aria-label="Invitation card"
-      >
-        <div className="relative aspect-[2/3] w-[min(94vw,57svh)]">
-          <Image src="/img/invitation-card.webp" alt="Wedding invitation card, full size" fill sizes="100vw" quality={90} className="object-contain" />
-        </div>
-        <button
-          type="button"
-          onClick={() => dialog.current?.close()}
-          className="fixed left-4 top-4 rounded-full border border-gold/60 bg-wine-dark/80 px-4 py-2 font-sans text-xs uppercase tracking-[0.2em] text-ivory"
-        >
-          Close
-        </button>
-      </dialog>
-
-      <section className="mx-auto max-w-md px-6 text-center text-[17px] leading-relaxed">
-        <Reveal>
-          <p lang="ar" dir="rtl" className="font-arabic text-2xl text-ink">
-            بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
-          </p>
-          <p className="mt-3 tracking-[0.15em]">Assalamu Alaikum</p>
-          <Divider />
-          <p className="text-xl font-semibold">Md. Hanif &amp; Nigat Sultana Koli</p>
-          <p className="mt-1 italic text-ink/80">
-            Request the honour of your presence and blessings at the wedding of their beloved daughter
-          </p>
-        </Reveal>
-
-        <Reveal className="my-8">
-          <h1>
-            <span className="foil block font-script text-[clamp(2.6rem,12vw,3.4rem)] leading-tight">Umma Jamila Prova</span>
-            <span className="my-1 block font-serif text-lg italic text-ink/70">with</span>
-            <span className="foil block font-script text-[clamp(2.6rem,12vw,3.4rem)] leading-tight">Tahbib Manzoor</span>
-          </h1>
-          <p className="mt-4 text-ink/80">Youngest son of</p>
-          <p className="text-lg font-semibold">Mohammad Manzoorul Islam &amp; Fahmida Banu</p>
-        </Reveal>
-
-        <Reveal>
-          <Divider />
-          <p className="text-xl font-semibold">Friday, 22 January 2027</p>
-          <p className="text-lg">7:00 PM onwards</p>
-          <Divider />
-          <p className="text-xl font-semibold">Xinxian Restaurant</p>
-          <address className="not-italic">
-            House #7, Road No. 8
-            <br />
-            Dhaka 1205
-          </address>
-        </Reveal>
-      </section>
-
-      <section className="mx-auto mt-12 max-w-md px-6">
-        <Reveal className="grid gap-3">
-          <a className={btn} href={MAPS} target="_blank" rel="noopener">
-            View Location
-          </a>
-          <a className={btn} href="/wedding.ics" download="Tahbib-Prova-Wedding.ics">
-            Add to Calendar
-          </a>
-          <a className={btn} href={`tel:${PHONE}`}>
-            Call RSVP
-          </a>
-          <a className={btn} href={WHATSAPP} target="_blank" rel="noopener">
-            WhatsApp RSVP
-          </a>
-          <button type="button" className={btn} onClick={share}>
-            {copied ? "Link copied" : "Share Invitation"}
+          <div className="relative aspect-[2/3] w-[min(94vw,57svh)]">
+            <Image src="/img/invitation-card.webp" alt="Wedding invitation card, full size" fill sizes="100vw" unoptimized className="object-contain" />
+          </div>
+          <button
+            type="button"
+            onClick={() => dialog.current?.close()}
+            className="fixed left-4 top-4 rounded-full border border-gold/60 bg-wine-dark/80 px-4 py-2 font-sans text-xs uppercase tracking-[0.2em] text-ivory"
+          >
+            Close
           </button>
-          <p className="mt-3 text-center">
-            <span className="block font-sans text-[11px] uppercase tracking-[0.25em] text-ink/55">RSVP</span>
-            <span className="text-lg font-semibold">Md. Hanif</span>
-            <br />
-            <a href={`tel:${PHONE}`} className="text-lg tracking-wide text-wine">
-              01855976600
-            </a>
-          </p>
+        </dialog>
+
+        <section className="mx-auto max-w-md px-6 text-center text-[17px] leading-relaxed">
+          <Reveal>
+            <p lang="ar" dir="rtl" className="font-arabic text-2xl text-ink">
+              بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ
+            </p>
+            <p className="mt-3 tracking-[0.15em]">Assalamu Alaikum</p>
+            <Divider />
+            <p className="text-xl font-semibold">Md. Hanif &amp; Nigat Sultana Koli</p>
+            <p className="mt-1 italic text-ink/80">
+              Request the honour of your presence and blessings at the wedding of their beloved daughter
+            </p>
+          </Reveal>
+
+          <Reveal className="my-8">
+            <h1>
+              <span className="text-wine block font-script text-[clamp(2.6rem,12vw,3.4rem)] leading-tight">Umma Jamila Prova</span>
+              <span className="my-1 block font-serif text-lg italic text-ink/70">with</span>
+              <span className="text-wine block font-script text-[clamp(2.6rem,12vw,3.4rem)] leading-tight">Tahbib Manzoor</span>
+            </h1>
+            <p className="mt-4 text-ink/80">Youngest son of</p>
+            <p className="text-lg font-semibold">Mohammad Manzoorul Islam &amp; Fahmida Banu</p>
+          </Reveal>
+
+          <Reveal>
+            <Divider />
+            <p className="text-xl font-semibold">Friday, 22 January 2027</p>
+            <p className="text-lg">7:00 PM onwards</p>
+            <Divider />
+            <p className="text-xl font-semibold">Xinxian Restaurant</p>
+            <address className="not-italic">
+              House #7, Road No. 8
+              <br />
+              Dhaka 1205
+            </address>
+          </Reveal>
+        </section>
+
+      </div>
+
+      <section className="guest-actions">
+        <Reveal className="flex flex-wrap justify-center gap-3">
+          <a className={btn} href={MAPS} target="_blank" rel="noopener">View location</a>
+          <a className={btn} href="/wedding.ics" download="Tahbib-Prova-Wedding.ics">Add to calendar</a>
+        </Reveal>
+        <Countdown />
+        <Reveal>
+          <h2 className="font-script text-6xl text-wine">Kindly RSVP</h2>
+          <p className="my-5 text-xl font-semibold">Md. Hanif · <a href={`tel:${PHONE}`}>01855976600</a></p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <a className={btn} href={`tel:${PHONE}`}>Call RSVP</a>
+            <a className={btn} href={WHATSAPP} target="_blank" rel="noopener">WhatsApp RSVP</a>
+          </div>
+          <button type="button" className="mt-6 font-sans text-xs uppercase tracking-widest text-wine underline underline-offset-4" onClick={share}>
+            {copied ? "Link copied" : "Share invitation"}
+          </button>
         </Reveal>
       </section>
-
-      <Countdown />
 
       <section className="mx-auto max-w-md px-8 pb-16 text-center">
         <Reveal>
@@ -203,14 +195,14 @@ function Countdown() {
   ] as const;
 
   return (
-    <section className="mx-auto my-16 max-w-md px-6 text-center" aria-label="Countdown to the wedding">
+    <section className="countdown my-14 px-5 py-12 text-center text-ivory" aria-label="Countdown to the wedding">
       <Reveal>
-        <h2 className="font-sans text-[11px] uppercase tracking-[0.3em] text-wine/80">Until Our Celebration</h2>
-        <div className="mt-6 grid grid-cols-4 gap-2" role="timer" aria-live="off">
+        <h2 className="font-sans text-[11px] uppercase tracking-[0.3em]">Until Our Celebration</h2>
+        <div className="mx-auto mt-6 grid max-w-lg grid-cols-4 divide-x divide-gold/50" role="timer" aria-live="off">
           {parts.map(([label, n]) => (
-            <div key={label} className="rounded-sm border border-gold/40 bg-ivory/70 py-4 shadow-[inset_0_0_0_3px_rgba(248,243,233,1),inset_0_0_0_4px_rgba(200,160,75,0.25)]">
-              <div className="foil font-serif text-3xl font-medium tabular-nums">{now === null ? "–" : String(n).padStart(2, "0")}</div>
-              <div className="mt-1 font-sans text-[10px] uppercase tracking-[0.18em] text-ink/60">{label}</div>
+            <div key={label}>
+              <div className="font-serif text-4xl text-[#ffe2a8] md:text-5xl font-medium tabular-nums">{now === null ? "–" : String(n).padStart(2, "0")}</div>
+              <div className="mt-1 font-sans text-[10px] uppercase tracking-[0.1em]">{label}</div>
             </div>
           ))}
         </div>
