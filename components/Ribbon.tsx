@@ -47,9 +47,13 @@ export default function Ribbon({ active, untied, onUntie }: { active: boolean; u
   return (
     <div ref={box} className="absolute inset-0" style={{ perspective: 900 }}>
       {/* The invitation, under vellum */}
-      <div className="absolute inset-0 overflow-hidden rounded-[3px] bg-ivory shadow-[0_24px_50px_-18px_rgba(82,9,24,0.45),0_2px_6px_rgba(0,0,0,0.1)]">
+      {/* Shares layoutId with the card on the details page, so it glides there instead of appearing twice */}
+      <motion.div
+        layoutId="invitation-card"
+        className="absolute inset-0 overflow-hidden rounded-[3px] bg-ivory shadow-[0_24px_50px_-18px_rgba(82,9,24,0.45),0_2px_6px_rgba(0,0,0,0.1)]"
+      >
         <Image src="/img/invitation-card.webp" alt="" fill sizes="340px" draggable={false} className="object-cover" />
-      </div>
+      </motion.div>
       {(["left", "right"] as const).map((side) => (
         <motion.div
           key={side}

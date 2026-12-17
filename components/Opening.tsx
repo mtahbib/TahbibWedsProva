@@ -26,6 +26,9 @@ const PETALS = [
 // Gatefold back: left flap overlaps with a curved edge, right flap sits beneath (viewBox 100 × 150)
 const LEFT_FLAP = "M0,0 H47 C47,36 61,44 61,75 C61,106 47,114 47,150 H0 Z";
 const RIGHT_FLAP = "M38,0 H100 V150 H38 Z";
+// The seal straddles the seam; when broken, each piece stays stuck to its own flap
+const SEAM_RIGHT = "M47,0 C47,36 61,44 61,75 C61,106 47,114 47,150 H100 V0 Z";
+const SEAL = { x: 38.5, y: 58, size: 34 }; // centre (55.5, 75)
 
 export default function Opening({ onDone, onWarm }: { onDone: () => void; onWarm: () => void }) {
   const [step, setStep] = useState<Step>(0);
@@ -190,28 +193,30 @@ export default function Opening({ onDone, onWarm }: { onDone: () => void; onWarm
                       className="absolute inset-0"
                       style={{ transform: "rotateY(180deg)", backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden", transformStyle: "preserve-3d" }}
                     >
-                      <Flap path={RIGHT_FLAP} img="/img/paper-right.webp" origin="right" open={step >= 3} delay={0.95} />
-                      <Flap path={LEFT_FLAP} img="/img/paper-left.webp" origin="left" open={step >= 3} delay={0.7} />
-                      <motion.button
+                      <Flap path={RIGHT_FLAP} img="/img/paper-right.webp" origin="right" open={step >= 3} delay={0.75} />
+                      <Flap path={LEFT_FLAP} img="/img/paper-left.webp" origin="left" open={step >= 3} delay={0.5} />
+                      <button
                         type="button"
                         onClick={openSeal}
                         disabled={step !== 2}
-                        aria-label="Gold T & P seal. Tap to peel it open"
+                        aria-label="Gold T & P seal. Tap to break it open"
                         className="absolute left-[55.5%] top-1/2 aspect-square w-[34%] -translate-x-1/2 -translate-y-1/2 rounded-full"
-                        style={{ z: 3, transformOrigin: "18% 85%" }}
-                        animate={
-                          step >= 3
-                            ? { rotateX: [0, -28, -70], rotateY: [0, 18, 40], rotate: [0, -6, -22], y: [0, -10, -180], scale: [1, 1.05, 0.85], opacity: [1, 1, 0] }
-                            : { scale: step === 2 ? [1, 1.04, 1] : 1 }
-                        }
-                        transition={
-                          step >= 3
-                            ? { duration: 1.1, times: [0, 0.4, 1], ease: "easeInOut" }
-                            : { duration: 2.4, repeat: 1, ease: "easeInOut", delay: 1.2 }
-                        }
+                        style={{ transform: "translateZ(3px)" }}
                       >
-                        <Image src="/img/tp-seal.webp" alt="" fill sizes="120px" draggable={false} className="drop-shadow-[0_3px_5px_rgba(40,5,12,0.45)]" />
-                      </motion.button>
+                        {step === 2 && !reduce && (
+                          <span aria-hidden className="absolute -inset-1 animate-ping rounded-full border border-gold/60 [animation-duration:2.4s]" />
+                        )}
+                        {step === 3 && (
+                          <motion.span
+                            aria-hidden
+                            className="absolute inset-0 rounded-full"
+                            style={{ boxShadow: "0 0 0 2px rgba(246,227,168,0.9), 0 0 28px 8px rgba(246,227,168,0.55)" }}
+                            initial={{ scale: 0.9, opacity: 1 }}
+                            animate={{ scale: 1.7, opacity: 0 }}
+                            transition={{ duration: 0.7, ease: "easeOut" }}
+                          />
+                        )}
+                      </button>
                     </div>
                   </motion.div>
                 </div>
@@ -242,6 +247,7 @@ export default function Opening({ onDone, onWarm }: { onDone: () => void; onWarm
 
 function Flap({ path, img, origin, open, delay }: { path: string; img: string; origin: "left" | "right"; open: boolean; delay: number }) {
   const id = `flap-${origin}`;
+  const left = origin === "left";
   return (
     <motion.svg
       viewBox="0 0 100 150"
@@ -258,6 +264,12 @@ function Flap({ path, img, origin, open, delay }: { path: string; img: string; o
         <clipPath id={id}>
           <path d={path} />
         </clipPath>
+        <clipPath id={`${id}-seal`}>
+          <path d={left ? path : SEAM_RIGHT} />
+        </clipPath>
+        <filter id={`${id}-lift`} x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0.4" dy="0.9" stdDeviation="0.9" floodColor="#28050c" floodOpacity="0.45" />
+        </filter>
       </defs>
       {origin === "left" && <path d={path} transform="translate(1.2 0.6)" fill="rgba(30,2,8,0.35)" filter={`url(#${id}-blur)`} />}
       <image
@@ -269,7 +281,11 @@ function Flap({ path, img, origin, open, delay }: { path: string; img: string; o
         preserveAspectRatio="xMidYMid slice"
         clipPath={`url(#${id})`}
       />
-      {origin === "left" && <path d={path} fill="none" stroke="rgba(255,220,200,0.12)" strokeWidth="0.4" />}
+      {left && <path d={path} fill="none" stroke="rgba(255,220,200,0.12)" strokeWidth="0.4" />}
+      {/* Hidden once the flap turns past edge-on, so the seal never shows through the inside */}
+      <motion.g filter={`url(#${id}-lift)`} animate={{ opacity: open ? 0 : 1 }} transition={{ duration: 0.08, delay: open ? delay + 0.6 : 0 }}>
+        <image href="/img/tp-seal.webp" x={SEAL.x} y={SEAL.y} width={SEAL.size} height={SEAL.size} clipPath={`url(#${id}-seal)`} />
+      </motion.g>
     </motion.svg>
   );
 }

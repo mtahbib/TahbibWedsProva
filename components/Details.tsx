@@ -60,10 +60,9 @@ export default function Details() {
             type="button"
             onClick={() => dialog.current?.showModal()}
             aria-label="View the invitation card full screen"
-            className="relative block aspect-[2/3] w-full overflow-hidden rounded-[3px] shadow-[0_30px_60px_-24px_rgba(82,9,24,0.55),0_2px_8px_rgba(0,0,0,0.08)]"
-            initial={{ opacity: 0, y: 40, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+            layoutId="invitation-card"
+            className="relative z-[45] block aspect-[2/3] w-full overflow-hidden rounded-[3px] shadow-[0_30px_60px_-24px_rgba(82,9,24,0.55),0_2px_8px_rgba(0,0,0,0.08)]"
+            transition={{ layout: { duration: 1.1, ease: [0.22, 1, 0.36, 1] } }}
           >
             <Image
               src="/img/invitation-card.webp"
