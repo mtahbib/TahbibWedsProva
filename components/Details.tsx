@@ -157,7 +157,11 @@ export default function Details() {
           <blockquote className="text-xl italic leading-relaxed text-ink/85">
             “With the grace of Allah, we begin this new chapter of our lives. Your presence and prayers will make our celebration even more meaningful.”
           </blockquote>
-          <p className="foil mt-6 font-script text-5xl">Tahbib &amp; Prova</p>
+          <p className="mt-6 font-script text-5xl leading-[1.3]">
+            <span className="foil px-[0.12em]">Tahbib</span>
+            <span className="foil mx-[0.18em] px-[0.1em] text-[0.65em]">&amp;</span>
+            <span className="foil px-[0.12em]">Prova</span>
+          </p>
         </Reveal>
       </section>
 

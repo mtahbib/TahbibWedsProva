@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // SVG space is the card: 100 × 150, knot at (50, 75)
 const KNOT = { x: 50, y: 75 };
@@ -13,6 +13,10 @@ export default function Ribbon({ active, untied, onUntie }: { active: boolean; u
   const [w, setW] = useState(300);
   const [touched, setTouched] = useState(false);
   const milestone = useRef(0);
+  const onUntieRef = useRef(onUntie);
+  useEffect(() => {
+    onUntieRef.current = onUntie;
+  });
   useLayoutEffect(() => setW(box.current?.offsetWidth ?? 300), []);
 
   const threshold = w * 0.4;
@@ -43,6 +47,26 @@ export default function Ribbon({ active, untied, onUntie }: { active: boolean; u
     navigator.vibrate?.([10, 40, 18]);
     onUntie();
   };
+
+  // The ribbon pulls itself loose after a short pause; a guest's own drag or tap takes over
+  useEffect(() => {
+    if (!active || touched) return;
+    let pull: ReturnType<typeof animate> | undefined;
+    let cancelled = false;
+    const t = setTimeout(() => {
+      pull = animate(x, threshold, { duration: 1.1, ease: [0.45, 0, 0.25, 1] });
+      pull.then(() => {
+        if (cancelled) return;
+        navigator.vibrate?.([10, 40, 18]);
+        onUntieRef.current();
+      });
+    }, 700);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+      pull?.stop();
+    };
+  }, [active, touched, threshold, x]);
 
   return (
     <div ref={box} className="absolute inset-0" style={{ perspective: 900 }}>

@@ -11,7 +11,6 @@ type Step = 0 | 1 | 2 | 3 | 4 | 5;
 
 const HINTS: Partial<Record<Step, string>> = {
   2: "Tap the seal to open",
-  4: "Pull the ribbon or tap the bow",
 };
 
 // Fixed so server and client agree
